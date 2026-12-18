@@ -5,7 +5,10 @@ START=99
 boot() {
 	case "$(board_name)" in
 	edgecore,eap105|\
+	edgecore,oap105|\
+	edgecore,eap106|\
 	sonicfi,rap7110c-341x|\
+	sonicfi,rap7110w|\
 	sonicfi,rap7220c|\
 	sonicfi,rap750e-h|\
 	sonicfi,rap750e-s|\
