@@ -7,7 +7,9 @@ board_config_update
 board=$(board_name)
 
 case "$board" in
-edgecore,eap105)
+edgecore,eap105|\
+edgecore,oap105|\
+edgecore,eap106)
 	ucidef_set_led_default "power" "pwr" "green:system" "1"
 	ucidef_set_led_netdev "wan" "wan" "orange:ethernet" "eth0" "rx tx"
 	;;
@@ -26,6 +28,7 @@ sercomm,ap72tip)
 	ucidef_set_led_netdev "wan_act" "wan_act" "yellow:phy" "eth0" "rx tx"
 	;;
 sonicfi,rap7110c-341x|\
+sonicfi,rap7110w|\
 sonicfi,rap7220c|\
 sonicfi,rap750e-h|\
 sonicfi,rap750e-s|\

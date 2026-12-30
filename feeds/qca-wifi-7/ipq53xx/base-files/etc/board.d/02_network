@@ -21,10 +21,15 @@ ipq53xx_setup_interfaces()
 		ucidef_set_interfaces_lan_wan "eth1" "eth0"
 		ucidef_add_switch "switch1" "0u@eth1" "3:lan" "2:lan" "1:lan"
 		;;
+	sonicfi,rap7110w)
+		ucidef_set_interfaces_lan_wan "eth2 eth3 eth4" "eth1"
+		;;
 	sonicfi,rap7110c-341x|\
 	sonicfi,rap7220c|\
 	sonicfi,rap750e-h|\
 	sonicfi,rap750e-s|\
+	edgecore,oap105|\
+	edgecore,eap106|\
 	zyxel,nwa50be)
 		ucidef_set_interfaces_lan_wan "" "eth0"
 		;;
@@ -140,6 +145,7 @@ qcom_setup_macs()
                 ucidef_set_wireless_macaddr_base 5g $(macaddr_add "$wan_mac" 3)
                 ucidef_set_wireless_macaddr_base 6g $(macaddr_add "$wan_mac" 4)
 		;;
+        edgecore,oap105|\
         sonicfi,rap7110c-341x|\
         sonicfi,rap7220c|\
         sonicfi,rap750e-h|\
@@ -147,9 +153,16 @@ qcom_setup_macs()
                 wan_mac=$(cat /sys/class/net/eth0/address)
                 ucidef_set_wireless_macaddr_base 2g $(macaddr_add "$wan_mac" 1)
                 ucidef_set_wireless_macaddr_base 5g $(macaddr_add "$wan_mac" 2)
-                [ "$board" = "sonicfi,rap7110c-341x" ] || [ "$board" = "sonicfi,rap7220c" ] &&
+                [ "$board" = "sonicfi,rap7110c-341x" ] || [ "$board" = "sonicfi,rap7220c" ] || [ "$board" = "edgecore,oap105" ] &&
                     ucidef_set_wireless_macaddr_base 6g $(macaddr_add "$wan_mac" 3)
                 ;;
+	sonicfi,rap7110w)
+		wan_mac=$(cat /sys/class/net/eth0/address)
+		lan_mac=$(macaddr_add "$wan_mac" 1)
+		ucidef_set_wireless_macaddr_base 2g $(macaddr_add "$wan_mac" 2)
+		ucidef_set_wireless_macaddr_base 5g $(macaddr_add "$wan_mac" 3)
+		ucidef_set_wireless_macaddr_base 6g $(macaddr_add "$wan_mac" 4)
+		;;
         sonicfi,rap750w-311a)
                 wan_mac=$(cat /sys/class/net/eth0/address)
                 lan_mac=$(macaddr_add "$wan_mac" 1)
@@ -157,6 +170,7 @@ qcom_setup_macs()
                 ucidef_set_wireless_macaddr_base 5g $(macaddr_add "$wan_mac" 3)
                 ;;
         emplus,wap7635|\
+        edgecore,eap106|\
         sercomm,ap72tip-v4)
                 wan_mac=$(cat /sys/class/net/eth0/address)
                 ucidef_set_wireless_macaddr_base 2g $(macaddr_add "$wan_mac" 1)

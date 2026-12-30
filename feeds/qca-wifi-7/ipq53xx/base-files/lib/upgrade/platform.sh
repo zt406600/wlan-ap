@@ -219,8 +219,7 @@ platform_check_image() {
 		;;
 	sonicfi,rap750e-h|\
 	sonicfi,rap750e-s|\
-	sonicfi,rap750w-311a|\
-	sonicfi,rap7220c)
+	sonicfi,rap750w-311a)
 		local CURRENT_VER=$(get_current_version)
 		local FW_VER FW_BUILD_DATE
 		local info_output=$(get_firmware_info "$1")
@@ -327,6 +326,32 @@ platform_do_upgrade() {
 			fi
 		nand_upgrade_tar "$1"
 		;;
+	edgecore,eap106|\
+	edgecore,oap105)
+		if [ -e /tmp/downgrade ]; then
+			CI_UBIPART="rootfs"
+			{ echo 'active 1'; echo 'upgrade_available 0'; } > /tmp/fw_setenv.txt || exit 1
+			CI_FWSETENV="-s /tmp/fw_setenv.txt"
+		else
+			local CI_UBIPART_B=""
+			if grep -q rootfs_1 /proc/cmdline; then
+				CI_UBIPART="rootfs"
+				CI_UBIPART_B="rootfs_1"
+				CI_FWSETENV="active 1"
+			else
+				CI_UBIPART="rootfs_1"
+				CI_UBIPART_B="rootfs"
+				CI_FWSETENV="active 2"
+			fi
+			if [ "$(fw_printenv -n upgrade_available 2>/dev/null)" = "0" ]; then
+				if [ -n "$CI_UBIPART_B" ]; then
+					CI_UBIPART="$CI_UBIPART_B"
+					CI_FWSETENV=""
+				fi
+			fi
+		fi
+		nand_upgrade_tar "$1"
+		;;
 	sonicfi,rap7110c-341x)
 		sonicfi_dualimage_check
 		emmc_do_upgrade "$1"
@@ -334,6 +359,7 @@ platform_do_upgrade() {
 	sonicfi,rap750e-h|\
 	sonicfi,rap750e-s|\
 	sonicfi,rap750w-311a|\
+	sonicfi,rap7110w|\
 	sonicfi,rap7220c)
 		sonicfi_dualimage_check
 		nand_upgrade_tar "$1"
